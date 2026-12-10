@@ -1,5 +1,3 @@
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
-
 import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
@@ -15,15 +13,10 @@ import Design from "./models/Design.js";
 import multer from "multer";
 import { v2 as cloudinary } from "cloudinary";
 import dotenv from "dotenv";
+import fs from "fs";
 
 
-dotenv.config({ override: true });
-
-// cloudinary.config({
-//   cloud_name: "uveev792",
-//   api_key: "134147573149788",
-//   api_secret: "VHWpKRDx5nj58qrqdQAaSmEwJV0"
-// });
+dotenv.config();
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -32,14 +25,31 @@ cloudinary.config({
 });
 
 const app = express();
-const jwt_secret = process.env.JWT_SECRET || "your_jwt_secret_key"; 
+const jwt_secret = process.env.JWT_SECRET;
+if (!jwt_secret) {
+  console.error("JWT_SECRET is missing in environment variables");
+  process.exit(1);
+}
 
 
-app.use(cors());
+
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL || "http://localhost:5173"
+  })
+);
 app.use(express.json());
 
 const upload = multer({
-  dest: "public/uploads/"
+  dest: "public/uploads/",
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith("image/")) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only image files are allowed"));
+    }
+  }
 });
 
 // const storage = multer.diskStorage({
@@ -57,7 +67,7 @@ const upload = multer({
 // });
 
 mongoose
-.connect("mongodb://127.0.0.1:27017/backendproj")
+.connect(process.env.MONGO_URI || "mongodb://127.0.0.1:27017/backendproj")
   .then(() => {
     console.log("MongoDB connected");
   })
@@ -95,13 +105,26 @@ app.get("/", (req, res) => {
 app.post("/api/signup", async(req,res)=>{
  try{ 
   const {username,email,password}= req.body;
+
+  if (!username || !email || !password) {
+    return res.status(400).json({
+      message: "username, email and password are required"
+    });
+  }
+
+  if (password.length < 6) {
+    return res.status(400).json({
+      message: "password must be at least 6 characters"
+    });
+  }
+
   const existingUser= await User.findOne({
-    username:username
+    $or: [{ username: username }, { email: email }]
   })
 
   if(existingUser){
     return res.status(400).json({
-      message:"username already exists"
+      message:"username or email already exists"
     })
   }
 
@@ -390,7 +413,7 @@ app.post("/api/wishlist",authtoken,async(req,res)=>{
   }catch(err){
  res.status(500).json({
       message: "Failed to add product to wishlist",
-      error: error.message
+      error: err.message
     });
   }
 })
@@ -560,19 +583,21 @@ app.post("/api/orders", authtoken, async (req, res) => {
       user: req.user.id
     }).populate("product");
 
-    if (cart.length === 0) {
+    const validCart = cart.filter((item) => item.product);
+
+    if (validCart.length === 0) {
       return res.status(400).json({
         message: "Cart is empty"
       });
     }
 
-    const items = cart.map((item) => ({
+    const items = validCart.map((item) => ({
       product: item.product._id,
       quantity: item.quantity,
       price: item.product.price
     }));
 
-    const subtotal = cart.reduce(
+    const subtotal = validCart.reduce(
       (total, item) =>
         total + item.product.price * item.quantity,
       0
@@ -751,7 +776,7 @@ app.post("/api/upload-room", authtoken, upload.single("roomImage"), async (req, 
          req.file.path, 
          { folder: "designAI/rooms"});
 
-      console.log("CLOUDINARY RESULT:", result);
+      fs.unlink(req.file.path, () => {});
 
       res.status(201).json({
         message: "Room image uploaded successfully",
@@ -792,6 +817,22 @@ app.post("/api/generate-design", authtoken, async (req, res) => {
     if (!imageUrl) {
       return res.status(400).json({
         message: "Room image is required"
+      });
+    }
+
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(imageUrl);
+    } catch {
+      return res.status(400).json({ message: "Invalid image URL" });
+    }
+
+    if (
+      parsedUrl.protocol !== "https:" ||
+      parsedUrl.hostname !== "res.cloudinary.com"
+    ) {
+      return res.status(400).json({
+        message: "Image must be uploaded through the app first"
       });
     }
 
@@ -936,10 +977,7 @@ not a completely different room.
     res.json({
       message: "AI design generated successfully",
 
-      imageUrl: cloudinaryResult.secure_url,
-
-      imageBase64:
-        `data:image/png;base64,${generatedImageBase64}`
+      imageUrl: cloudinaryResult.secure_url
     });
 
   } catch (error) {
@@ -1333,7 +1371,13 @@ app.post("/api/estimate-room", authtoken, async (req, res) => {
 });
 
 
-const PORT = 5000;
+// handles upload errors (file too large, wrong type) and other uncaught errors
+app.use((err, req, res, next) => {
+  console.log("Unhandled error:", err.message);
+  res.status(400).json({ message: err.message || "Something went wrong" });
+});
+
+const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);

@@ -34,6 +34,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { API_URL } from "../config";
 
 export default function Wishlist() {
   const [wishlist, setWishlist] = useState([]);
@@ -43,7 +44,7 @@ const removeFromWishlist = async (productId) => {
     const token = localStorage.getItem("token");
 
     const response = await fetch(
-      `http://localhost:5000/api/wishlist/${productId}`,
+      `${API_URL}/api/wishlist/${productId}`,
       {
         method: "DELETE",
         headers: {
@@ -76,7 +77,7 @@ const removeFromWishlist = async (productId) => {
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-          "http://localhost:5000/api/wishlist",
+          `${API_URL}/api/wishlist`,
           {
             headers: {
               Authorization: `Bearer ${token}`

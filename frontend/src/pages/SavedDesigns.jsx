@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
+import { API_URL } from "../config";
 
 export default function SavedDesigns() {
   const [designs, setDesigns] = useState([]);
@@ -11,7 +12,7 @@ const navigate = useNavigate();
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-          "http://localhost:5000/api/designs",
+          `${API_URL}/api/designs`,
           {
             headers: {
               Authorization: `Bearer ${token}`
@@ -59,7 +60,7 @@ const navigate = useNavigate();
     const token = localStorage.getItem("token");
 
     const response = await fetch(
-      `http://localhost:5000/api/designs/${designId}`,
+      `${API_URL}/api/designs/${designId}`,
       {
         method: "DELETE",
         headers: {

@@ -184,7 +184,14 @@ Install dependencies:
 npm install
 ```
 
-Start the backend server using the project's configured start command.
+Seed the products and categories once, then start the server:
+
+```
+npm run seed
+npm run dev
+```
+
+The backend runs at `http://localhost:5000`.
 
 The backend API can be accessed through the configured backend port.
 
@@ -204,7 +211,12 @@ JWT_SECRET=your_jwt_secret
 CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
 CLOUDINARY_API_KEY=your_cloudinary_api_key
 CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+CLOUDFLARE_ACCOUNT_ID=your_cloudflare_account_id
+CLOUDFLARE_API_TOKEN=your_cloudflare_api_token
+FRONTEND_URL=http://localhost:5173
 ```
+
+See `backend/.env.example`. For the frontend, copy `frontend/.env.example` to `frontend/.env`.
 
 **Never commit your `.env` file to GitHub.**
 

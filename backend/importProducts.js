@@ -1,5 +1,9 @@
 import mongoose from "mongoose";
 import Product from "./models/Product.js";
+import Category from "./models/Category.js";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 const categories = [
   "Sofas & Sectionals",
@@ -220,7 +224,7 @@ function generateProducts() {
 async function importProducts() {
   try {
     await mongoose.connect(
-      "mongodb://127.0.0.1:27017/backendproj"
+      process.env.MONGO_URI || "mongodb://127.0.0.1:27017/backendproj"
     );
 
     console.log("MongoDB connected");
@@ -233,6 +237,13 @@ async function importProducts() {
     const products = generateProducts();
 
     await Product.insertMany(products);
+
+    // Seed categories (the Shop page reads these from the API)
+    await Category.deleteMany({});
+    await Category.insertMany(
+      categories.map((name) => ({ name }))
+    );
+    console.log(`${categories.length} categories inserted`);
 
     console.log(`${products.length} products inserted successfully`);
 
