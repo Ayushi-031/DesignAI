@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import FormInput from "../components/FormInput";
 import Button from "../components/Button";
+import { API_URL } from "../config";
 
 export default function Checkout() {
 
@@ -34,7 +35,7 @@ export default function Checkout() {
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-          "http://localhost:5000/api/cart",
+          `${API_URL}/api/cart`,
           {
             headers: {
               Authorization: `Bearer ${token}`
@@ -86,7 +87,7 @@ export default function Checkout() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        "http://localhost:5000/api/orders",
+        `${API_URL}/api/orders`,
         {
           method: "POST",
           headers: {

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { API_URL } from "../config";
 const roomTypes = ["Living Room", "Bedroom", "Dining Room", "Home Office", "Kitchen", "Bathroom"];
 const designStyles = ["Japandi Minimalist", "Scandinavian", "Mid-Century Modern", "Industrial", "Coastal", "Contemporary", "Bohemian"];
 const furniturePrefs = ["Low-profile & Sculptural", "Functional & Storage", "Statement Pieces", "Organic Forms", "Modular", "Vintage"];
@@ -56,7 +57,7 @@ const handleGenerate = async () => {
 
     const token = localStorage.getItem("token");
 const productResponse = await fetch(
-  "http://localhost:5000/api/design-products",
+  `${API_URL}/api/design-products`,
   {
     method: "POST",
     headers: {
@@ -90,7 +91,7 @@ setProductTotal(productData.total);
 setProductRemainingBudget(productData.remainingBudget);
 
     const response = await fetch(
-      "http://localhost:5000/api/generate-design",
+      `${API_URL}/api/generate-design`,
       {
         method: "POST",
         headers: {
@@ -121,7 +122,7 @@ setProductRemainingBudget(productData.remainingBudget);
 
     console.log("AI DESIGN RESPONSE:", data);
 
-    setGeneratedImages([data.imageBase64]);
+    setGeneratedImages([data.imageUrl]);
     setGenerated(true);
 
   } catch (error) {
@@ -147,7 +148,7 @@ const handleSaveDesigns = async () => {
 
     for (let i = 0; i < generatedImages.length; i++) {
       const response = await fetch(
-        "http://localhost:5000/api/designs",
+        `${API_URL}/api/designs`,
         {
           method: "POST",
           headers: {
@@ -204,8 +205,8 @@ const handleRoomUpload = async (file) => {
     return;
   }
 
-  if (file.size > 25 * 1024 * 1024) {
-    alert("Image must be smaller than 25MB");
+  if (file.size > 10 * 1024 * 1024) {
+    alert("Image must be smaller than 10MB");
     return;
   }
 
@@ -224,7 +225,7 @@ const handleRoomUpload = async (file) => {
     formData.append("roomImage", file);
 
     const response = await fetch(
-      "http://localhost:5000/api/upload-room",
+      `${API_URL}/api/upload-room`,
       {
         method: "POST",
         headers: {

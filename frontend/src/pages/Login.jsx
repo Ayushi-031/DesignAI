@@ -2,6 +2,7 @@ import { Link ,useNavigate } from "react-router";
 import { useState } from "react";
 import FormInput from "../components/FormInput";
 import Button from "../components/Button";
+import { API_URL } from "../config";
 export default function Login() {
   const navigate = useNavigate();
     const [email, setEmail] = useState("");
@@ -11,7 +12,7 @@ export default function Login() {
   e.preventDefault();
 
   try {
-    const response = await fetch("http://localhost:5000/api/login", {
+    const response = await fetch(`${API_URL}/api/login`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -31,8 +32,6 @@ export default function Login() {
 
     localStorage.setItem("token", data.token);
 
-    console.log("Login successful");
-    console.log("Token saved");
     navigate("/");
   } catch (error) {
     console.log("Login error:", error);

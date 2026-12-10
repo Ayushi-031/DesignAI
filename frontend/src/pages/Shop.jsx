@@ -1,6 +1,7 @@
 import { useState,useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router";
 import ProductCard from "../components/ProductCard";
+import { API_URL } from "../config";
 //import { products, categoryList } from "../data/products";
 const sortOptions = ["Featured", "Price: Low to High", "Price: High to Low", "Newest", "Best Rating"];
 export default function Shop() {
@@ -14,7 +15,7 @@ const [loading, setLoading] = useState(true);
     const [sidebarOpen, setSidebarOpen] = useState(false);
     
     useEffect(() => {
-  fetch("http://localhost:5000/api/products")
+  fetch(`${API_URL}/api/products`)
     .then((res) => res.json())
     .then((data) => {
       setProducts(data);
@@ -27,7 +28,7 @@ const [loading, setLoading] = useState(true);
 }, []);
    
 useEffect(() => {
-  fetch("http://localhost:5000/api/categories")
+  fetch(`${API_URL}/api/categories`)
     .then((res) => res.json())
     .then((data) => {
       setCategoryList(data);

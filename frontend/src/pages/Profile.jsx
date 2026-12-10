@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { useEffect, useState } from "react";
+import { API_URL } from "../config";
 const tabs = ["Orders", "Addresses", "Payment Methods", "Preferences"];
 
 export default function Profile() {
@@ -20,7 +21,7 @@ useEffect(() => {
     return;
   }
 
-  fetch("http://localhost:5000/api/profile", {
+  fetch(`${API_URL}/api/profile`, {
     headers: {
       Authorization: `Bearer ${token}`
     }
@@ -45,7 +46,7 @@ useEffect(() => {
 
   if (!token) return;
 
-  fetch("http://localhost:5000/api/orders", {
+  fetch(`${API_URL}/api/orders`, {
     headers: {
       Authorization: `Bearer ${token}`
     }
@@ -69,7 +70,7 @@ const updateProfile = async () => {
   try {
     const token = localStorage.getItem("token");
 
-    const response = await fetch("http://localhost:5000/api/profile", {
+    const response = await fetch(`${API_URL}/api/profile`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",

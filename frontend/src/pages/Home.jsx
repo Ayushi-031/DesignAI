@@ -3,11 +3,12 @@ import { useEffect, useState } from "react";
 import ProductCard from "../components/ProductCard";
 import CategoryCard from "../components/CategoryCard";
 import { categoryList } from "../data/products";
+import { API_URL } from "../config";
 export default function Home() {
     const [featuredProducts, setFeaturedProducts] = useState([]);
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/products")
+    fetch(`${API_URL}/api/products`)
       .then((res) => res.json())
       .then((data) => {
         setFeaturedProducts(data.slice(0, 8));

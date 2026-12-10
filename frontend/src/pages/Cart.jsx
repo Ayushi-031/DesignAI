@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { API_URL } from "../config";
 
 export default function Cart() {
   const [cart, setCart] = useState([]);
@@ -12,7 +13,7 @@ export default function Cart() {
       try {
         const token = localStorage.getItem("token");
 
-        const response = await fetch("http://localhost:5000/api/cart", {
+        const response = await fetch(`${API_URL}/api/cart`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -41,7 +42,7 @@ export default function Cart() {
     try {
       const token = localStorage.getItem("token");
 
-      const response = await fetch(`http://localhost:5000/api/cart/${productId}`, {
+      const response = await fetch(`${API_URL}/api/cart/${productId}`, {
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -68,7 +69,7 @@ export default function Cart() {
     try {
       const token = localStorage.getItem("token");
 
-      const response = await fetch(`http://localhost:5000/api/cart/${productId}`, {
+      const response = await fetch(`${API_URL}/api/cart/${productId}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

@@ -3,13 +3,14 @@ import { useState, useEffect } from "react";
 //import { products } from "../data/products";
 //import ProductCard from "../components/ProductCard";
 import Button from "../components/Button";
+import { API_URL } from "../config";
 export default function ProductDetails() {
     const { id } = useParams();
     const [product, setProduct] = useState(null);
 const [loading, setLoading] = useState(true);
 
 useEffect(() => {
-  fetch(`http://localhost:5000/api/products/${id}`)
+  fetch(`${API_URL}/api/products/${id}`)
     .then(async (res) => {
       const data = await res.json();
 
@@ -36,7 +37,7 @@ useEffect(() => {
       if (!token) return;
 
       const response = await fetch(
-        "http://localhost:5000/api/wishlist",
+        `${API_URL}/api/wishlist`,
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -73,7 +74,7 @@ useEffect(() => {
 
     if (wished) {
       const response = await fetch(
-        `http://localhost:5000/api/wishlist/${product._id}`,
+        `${API_URL}/api/wishlist/${product._id}`,
         {
           method: "DELETE",
           headers: {
@@ -91,7 +92,7 @@ useEffect(() => {
 
     } else {
       const response = await fetch(
-        "http://localhost:5000/api/wishlist",
+        `${API_URL}/api/wishlist`,
         {
           method: "POST",
           headers: {
@@ -121,7 +122,7 @@ const addToCart = async () => {
   try {
     const token = localStorage.getItem("token");
 
-    const response = await fetch("http://localhost:5000/api/cart", {
+    const response = await fetch(`${API_URL}/api/cart`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

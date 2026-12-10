@@ -1,12 +1,53 @@
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useState } from "react";
 import FormInput from "../components/FormInput";
 import Button from "../components/Button";
+import { API_URL } from "../config";
 export default function Signup() {
     const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
     const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
-    const handleSubmit = (e) => {
+    const navigate = useNavigate();
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+    const handleSubmit = async (e) => {
         e.preventDefault();
+        setError("");
+        if (!form.name.trim() || !form.email.trim() || !form.password) {
+            setError("Please fill in all fields");
+            return;
+        }
+        if (form.password.length < 6) {
+            setError("Password must be at least 6 characters");
+            return;
+        }
+        if (form.password !== form.confirm) {
+            setError("Passwords do not match");
+            return;
+        }
+        try {
+            setLoading(true);
+            const response = await fetch(`${API_URL}/api/signup`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    username: form.name.trim(),
+                    email: form.email.trim(),
+                    password: form.password,
+                }),
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                setError(data.message || "Signup failed");
+                return;
+            }
+            navigate("/login");
+        }
+        catch (err) {
+            setError("Could not reach the server. Please try again.");
+        }
+        finally {
+            setLoading(false);
+        }
     };
     return (<div className="min-h-screen flex">
       {/* Left */}
@@ -52,8 +93,10 @@ export default function Signup() {
               <FormInput label="Confirm Password" isPassword placeholder="••••••••" value={form.confirm} onChange={set("confirm")}/>
             </div>
 
+            {error && (<p className="text-red-600 text-[13px]">{error}</p>)}
+
             <Button type="submit" fullWidth>
-              Create Account
+              {loading ? "Creating account..." : "Create Account"}
             </Button>
 
             <div className="flex items-center gap-4">
